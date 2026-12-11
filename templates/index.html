@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Davomat tizimi</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101827;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        #reader {
+            max-width: 400px;
+            margin: 25px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #natija {
+            font-size: 20px;
+            margin: 20px;
+        }
+
+        a {
+            color: #38bdf8;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>QR DAVOMAT TIZIMI</h1>
+    <p>QR kodingizni kameraga ko'rsating</p>
+
+    <div id="reader"></div>
+
+    <div id="natija">Kamera ishga tushmoqda...</div>
+
+    <p>
+        <a href="/davomat" target="_blank">
+            Davomat ro'yxatini ko'rish
+        </a>
+    </p>
+
+    <script>
+        const natija = document.getElementById("natija");
+
+        let oxirgiKod = "";
+        let oxirgiVaqt = 0;
+
+        function qrTopildi(matn) {
+            const hozir = Date.now();
+
+            if (matn === oxirgiKod && hozir - oxirgiVaqt < 3000) {
+                return;
+            }
+
+            oxirgiKod = matn;
+            oxirgiVaqt = hozir;
+
+            fetch("/scan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ ism: matn })
+            })
+            .then(response => response.json())
+            .then(data => {
+                natija.innerText = data.message;
+            })
+            .catch(error => {
+                natija.innerText = "Xatolik yuz berdi!";
+            });
+        }
+
+        const scanner = new Html5QrcodeScanner(
+            "reader",
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 250 }
+            }
+        );
+
+        scanner.render(qrTopildi);
+    </script>
+
+</body>
+</html>
