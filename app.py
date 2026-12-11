@@ -8,15 +8,17 @@ app = Flask(__name__)
 
 PAPKA = os.path.dirname(os.path.abspath(__file__))
 CSV_FAYL = os.path.join(PAPKA, "davomat.csv")
+TZ = ZoneInfo("Asia/Tashkent")
+
 
 def bugungi_kelganlar():
     kelganlar = set()
-    bugun = datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y%m%d")
+    bugun = datetime.now(TZ).strftime("%Y%m%d")
 
     if os.path.exists(CSV_FAYL):
-        with open(CSV_FAYL, "r", encoding="utfsss-8") as f:
+        with open(CSV_FAYL, "r", encoding="utf-8", newline="") as f:
             for qator in csv.reader(f):
-                if len(qator) >= 2 and qator[1].startswith(bugun):
+                if len(qator) >= 2 and qator[0] != "ism" and qator[1].startswith(bugun):
                     kelganlar.add(qator[0])
 
     return kelganlar
@@ -43,10 +45,13 @@ def scan():
             "message": ism + " allaqachon kelgan"
         })
 
-    vaqt = datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y%m%d_%H%M%S")
+    vaqt = datetime.now(TZ).strftime("%Y%m%d_%H%M%S")
+    yangi_fayl = not os.path.exists(CSV_FAYL) or os.path.getsize(CSV_FAYL) == 0
 
     with open(CSV_FAYL, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
+        if yangi_fayl:
+            writer.writerow(["ism", "vaqt"])
         writer.writerow([ism, vaqt])
 
     return jsonify({
@@ -61,9 +66,9 @@ def davomat():
     natija = []
 
     if os.path.exists(CSV_FAYL):
-        with open(CSV_FAYL, "r", encoding="utf-8") as f:
+        with open(CSV_FAYL, "r", encoding="utf-8", newline="") as f:
             for qator in csv.reader(f):
-                if len(qator) >= 2:
+                if len(qator) >= 2 and qator[0] != "ism":
                     natija.append({
                         "ism": qator[0],
                         "vaqt": qator[1]
@@ -73,4 +78,6 @@ def davomat():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
+    
