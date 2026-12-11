@@ -14,7 +14,7 @@ def bugungi_kelganlar():
     bugun = datetime.now(ZoneInfo("Asia/Tashkent")).strftime("%Y%m%d")
 
     if os.path.exists(CSV_FAYL):
-        with open(CSV_FAYL, "r", encoding="utf-8") as f:
+        with open(CSV_FAYL, "r", encoding="utfsss-8") as f:
             for qator in csv.reader(f):
                 if len(qator) >= 2 and qator[1].startswith(bugun):
                     kelganlar.add(qator[0])
